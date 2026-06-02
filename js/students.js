@@ -219,6 +219,10 @@
     // ======================== 新增学生 ========================
 
     async function doAddStudent(student) {
+        if (!isAdmin()) {
+            setStatus("权限不足", "仅管理员可新增学生", "warning");
+            return;
+        }
         setStatus("新增中", "POST /rest/my/addStudent", "info");
         try {
             const env = await safeCall(function () { return window.Api.addStudent(student); });
