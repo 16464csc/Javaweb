@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>登录 - Student Portal</title>
+    <link rel="stylesheet" href="../css/bootstrap.min.css" />
+    <style>
+        body { padding: 24px; }
+        .container-narrow { max-width: 520px; }
+        .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+    </style>
+</head>
+<body>
+
+<div class="container container-narrow">
+    <h1 class="h3 mb-3">学生系统登录</h1>
+    <div class="text-muted small mb-3">后端：<span class="mono">http://localhost:8084</span></div>
+
+    <div class="alert alert-info py-2" role="alert">
+        <strong>提示：</strong>请输入学号与姓名进行登录。
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <form id="loginForm" class="vstack gap-3">
+                <div>
+                    <label for="stuCode" class="form-label">学号 (stuCode)</label>
+                    <input id="stuCode" class="form-control" type="text" placeholder="例如：1001" required />
+                </div>
+                <div>
+                    <label for="stuName" class="form-label">姓名 (stuName)</label>
+                    <input id="stuName" class="form-control" type="text" placeholder="例如：张三" required />
+                </div>
+                <button id="loginBtn" class="btn btn-primary" type="submit">登录</button>
+            </form>
+
+            <div id="status" class="small text-muted mt-3">就绪</div>
+        </div>
+    </div>
+</div>
+
+<!--调用接口-->
+<script src="../js/api.js"></script>
+<script src="../js/login.js"></script>
+</body>
+</html>
+

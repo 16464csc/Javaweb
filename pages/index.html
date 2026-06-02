@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Student Portal</title>
+    <link rel="stylesheet" href="../css/bootstrap.min.css">
+    <style>
+        body { padding: 24px; }
+        .app-container { max-width: 980px; }
+        .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+    </style>
+</head>
+<body>
+    <div class="app-container container">
+        <h1 class="h3 mb-3">Student Portal</h1>
+        <div class="alert alert-info" role="alert">
+            正在检查登录状态并跳转...
+        </div>
+        <div class="d-flex gap-2">
+            <a class="btn btn-primary" href="./login.html">去登录</a>
+            <a class="btn btn-outline-primary" href="./students.html">去学生页面</a>
+        </div>
+        <div class="text-muted small mt-3">如果你是直接打开 HTML 文件，浏览器可能会阻止部分跳转或缓存旧资源，建议用静态服务器方式打开。</div>
+    </div>
+
+    <script>
+        (function () {
+            const TOKEN_KEY = "student_token";
+            let token = "";
+            try { token = localStorage.getItem(TOKEN_KEY) || ""; } catch (_) { token = ""; }
+
+            // simple routing
+            window.location.replace(token ? "./students.html" : "./login.html");
+        })();
+    </script>
+</body>
+</html>

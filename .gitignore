@@ -1,0 +1,11 @@
+# IDE
+.idea/
+*.iml
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Node (if any future dependencies)
+node_modules/
+npm-debug.log*

@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>学生信息 - Student Portal</title>
+    <link rel="stylesheet" href="../css/bootstrap.min.css" />
+    <style>
+        body { padding: 24px; }
+        .app-container { max-width: 1200px; }
+        .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace; }
+        .badge-role-admin { background-color: #dc3545; }
+        .badge-role-user { background-color: #6c757d; }
+        .table-actions .btn { padding: 0.2rem 0.5rem; font-size: 0.8rem; }
+        .card-header-toolbar { display: flex; align-items: center; gap: 0.5rem; }
+    </style>
+</head>
+<body>
+
+<div class="app-container container">
+    <!-- ======== 顶栏 ======== -->
+    <div class="d-flex align-items-center justify-content-between mb-3 flex-wrap gap-2">
+        <div>
+            <h1 class="h3 mb-1">学生信息管理系统</h1>
+            <div class="text-muted small">受保护页面</div>
+        </div>
+        <div class="text-end">
+            <div class="small">
+                Token：<span id="tokenText" class="mono text-muted">(none)</span>
+                <span id="roleText" class="ms-2"></span>
+            </div>
+            <button id="logoutBtn" type="button" class="btn btn-sm btn-outline-secondary mt-1">退出登录</button>
+        </div>
+    </div>
+
+    <!-- ======== 状态栏 ======== -->
+    <div class="alert alert-info py-2" role="alert" id="statusAlert">
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-2">
+            <div>
+                <strong>状态：</strong><span id="statusText">就绪</span>
+                <span id="statusDetail" class="text-muted ms-2"></span>
+            </div>
+            <div class="d-flex gap-2">
+                <button id="helloBtn" type="button" class="btn btn-sm btn-outline-primary">探活 /rest/my/hello</button>
+                <button id="publicQueryBtn" type="button" class="btn btn-sm btn-outline-info">公开查询(getStudents)</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3">
+
+        <!-- ======== 左侧列 ======== -->
+        <div class="col-12 col-lg-5">
+
+            <!-- ---- 新增学生 ---- -->
+            <div class="card">
+                <div class="card-header">新增学生</div>
+                <div class="card-body">
+                    <form id="addStudentForm" class="vstack gap-2">
+                        <div>
+                            <label for="addStuCode" class="form-label mb-1">学号 (11位)</label>
+                            <input id="addStuCode" class="form-control" type="text" placeholder="例如：20240010001" maxlength="11" required>
+                        </div>
+                        <div>
+                            <label for="addStuName" class="form-label mb-1">姓名</label>
+                            <input id="addStuName" class="form-control" type="text" placeholder="例如：张三" required>
+                        </div>
+                        <div>
+                            <label for="addMajorId" class="form-label mb-1">专业</label>
+                            <select id="addMajorId" class="form-select">
+                                <option value="">-- 请选择 --</option>
+                            </select>
+                        </div>
+                        <div class="row">
+                            <div class="col">
+                                <label for="addStuAge" class="form-label mb-1">年龄 (17-25)</label>
+                                <input id="addStuAge" class="form-control" type="number" min="17" max="25" placeholder="17-25">
+                            </div>
+                            <div class="col">
+                                <label for="addPhone" class="form-label mb-1">手机</label>
+                                <input id="addPhone" class="form-control" type="text" placeholder="选填">
+                            </div>
+                        </div>
+                        <button id="addBtn" class="btn btn-success" type="submit">新增</button>
+                    </form>
+                </div>
+            </div>
+
+            <!-- ---- 专业管理 ---- -->
+            <div class="card mt-3">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <span>专业管理</span>
+                    <div>
+                        <input id="newMajorName" class="form-control form-control-sm d-inline-block" type="text" placeholder="专业名称" style="width:140px;">
+                        <button id="addMajorBtn" class="btn btn-sm btn-success ms-1">新增</button>
+                    </div>
+                </div>
+                <div class="card-body p-2">
+                    <table class="table table-sm table-hover mb-0" id="majorTable">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>专业名称</th>
+                                <th style="width:120px;">操作</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- ---- 操作日志 ---- -->
+            <div class="card mt-3">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <span>操作日志</span>
+                    <div>
+                        <button id="refreshLogsBtn" class="btn btn-sm btn-outline-secondary">刷新</button>
+                        <button id="toggleLogsBtn" class="btn btn-sm btn-outline-secondary">展开</button>
+                    </div>
+                </div>
+                <div class="card-body p-2" id="logsBody" style="display:none;">
+                    <div class="table-responsive" style="max-height:300px; overflow-y:auto;">
+                        <table class="table table-sm mb-0" id="logsTable">
+                            <thead>
+                                <tr>
+                                    <th>操作者</th>
+                                    <th>操作</th>
+                                    <th>结果</th>
+                                    <th>时间</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ======== 右侧列 ======== -->
+        <div class="col-12 col-lg-7">
+
+            <!-- ---- 学生列表 ---- -->
+            <div class="card">
+                <div class="card-header">学生列表</div>
+                <div class="card-body">
+                    <form id="filterForm" class="row g-2 align-items-end">
+                        <div class="col-12 col-md-4">
+                            <label class="form-label mb-1" for="filterName">按姓名包含</label>
+                            <input id="filterName" class="form-control" type="text" placeholder="例如：张">
+                        </div>
+                        <div class="col-12 col-md-4">
+                            <label class="form-label mb-1" for="filterCode">按学号精确</label>
+                            <input id="filterCode" class="form-control" type="text" placeholder="例如：20240010001">
+                        </div>
+                        <div class="col-12 col-md-4 d-grid">
+                            <button id="queryBtn" class="btn btn-outline-primary mt-md-4" type="submit">查询</button>
+                        </div>
+                    </form>
+
+                    <div class="table-responsive mt-3">
+                        <table class="table table-sm table-hover align-middle mb-0" id="studentTable">
+                            <thead>
+                                <tr>
+                                    <th>姓名</th>
+                                    <th>学号</th>
+                                    <th>年龄</th>
+                                    <th>专业</th>
+                                    <th>手机</th>
+                                    <th>角色</th>
+                                    <th style="width:150px;">操作</th>
+                                </tr>
+                            </thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ---- 学生详情 ---- -->
+            <div class="card mt-3" id="detailCard" style="display:none;">
+                <div class="card-header d-flex justify-content-between align-items-center">
+                    <span>学生详情</span>
+                    <button id="closeDetailBtn" type="button" class="btn btn-sm btn-outline-secondary">关闭</button>
+                </div>
+                <div class="card-body">
+                    <pre id="detailJson" class="mb-0" style="max-height:300px; overflow-y:auto;"></pre>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ======== 编辑学生 Modal ======== -->
+<div class="modal fade" id="editModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">编辑学生</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="editStudentForm" class="vstack gap-2">
+                    <div>
+                        <label class="form-label mb-1">学号</label>
+                        <input id="editStuCode" class="form-control" type="text" readonly disabled>
+                    </div>
+                    <div>
+                        <label for="editStuName" class="form-label mb-1">姓名</label>
+                        <input id="editStuName" class="form-control" type="text" required>
+                    </div>
+                    <div>
+                        <label for="editMajorId" class="form-label mb-1">专业</label>
+                        <select id="editMajorId" class="form-select"></select>
+                    </div>
+                    <div class="row">
+                        <div class="col">
+                            <label for="editStuAge" class="form-label mb-1">年龄 (17-25)</label>
+                            <input id="editStuAge" class="form-control" type="number" min="17" max="25">
+                        </div>
+                        <div class="col">
+                            <label for="editPhone" class="form-label mb-1">手机</label>
+                            <input id="editPhone" class="form-control" type="text">
+                        </div>
+                    </div>
+                    <div>
+                        <label for="editRole" class="form-label mb-1">角色</label>
+                        <select id="editRole" class="form-select">
+                            <option value="user">user</option>
+                            <option value="admin">admin</option>
+                        </select>
+                    </div>
+                    <button id="editSaveBtn" class="btn btn-primary" type="submit">保存修改</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ======== 编辑专业 Modal ======== -->
+<div class="modal fade" id="editMajorModal" tabindex="-1">
+    <div class="modal-dialog modal-sm">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">编辑专业</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <div class="modal-body">
+                <form id="editMajorForm" class="vstack gap-2">
+                    <div>
+                        <label for="editMajorName" class="form-label mb-1">专业名称</label>
+                        <input id="editMajorName" class="form-control" type="text" required>
+                    </div>
+                    <button id="editMajorSaveBtn" class="btn btn-primary" type="submit">保存</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="../js/bootstrap.bundle.min.js"></script>
+<script src="../js/api.js"></script>
+<script src="../js/students.js"></script>
+</body>
+</html>
